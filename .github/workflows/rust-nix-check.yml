@@ -8,6 +8,11 @@ on:
         required: false
         default: 'recursive'
         type: string
+      coverage:
+        description: 'Run the Coverage step (cargo llvm-cov --fail-under-lines). Set false when the repo holds coverage in its own flake checks, e.g. a per-crate ledger of 100% or named skips'
+        required: false
+        default: true
+        type: boolean
       coverage_threshold:
         description: 'Minimum line coverage percentage'
         required: false
@@ -41,6 +46,7 @@ jobs:
         run: nix develop -c cargo test --workspace ${{ inputs.features && format('--features {0}', inputs.features) || '' }}
 
       - name: Coverage
+        if: ${{ inputs.coverage }}
         run: |
           nix develop -c cargo llvm-cov --workspace ${{ inputs.features && format('--features {0}', inputs.features) || '' }} --fail-under-lines ${{ inputs.coverage_threshold }}
 
